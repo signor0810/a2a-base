@@ -1,0 +1,12 @@
+# 角色登記表：引擎只透過這裡知道「角色包在哪裡」。路徑可以是絕對路徑，或相對於本檔所在資料夾。
+# A2A 全部放在 D:/Project/a2a/（2026-12-06）：引擎 base/、角色包 roles/（角色資產在各角色的 assets/）。不放 Google Drive：同步會把舊版本寫回來，也可能弄壞 .git。
+roles_root: D:/Project/a2a/roles          # 所有角色包的共同上層；執行中整個資料夾對 agent 一律禁寫
+roles:
+  researcher: D:/Project/a2a/roles/researcher
+  stock_data_collector: D:/Project/a2a/roles/stock_data_collector
+  # coach: D:/Project/a2a/roles/coach     # 草稿，尚未啟用
+  # 2026-12-13 下架：runner（測試用，包移到 D:/Project/a2a/_retired_roles/runner）、csv_profiler（Quick start B 示範，包留在 D:/scratch/qs_roles/csv_profiler）
+  reporter: D:/Project/a2a/roles/reporter
+  intern: D:/Project/a2a/roles/intern
+  # 2026-12-13 下架：news_scout、news_editor（拆成兩個沒有用處，改成一個 newscollecter；包移到 D:/Project/a2a/_retired_roles/）
+  newscollecter: D:/Project/a2a/roles/newscollecter

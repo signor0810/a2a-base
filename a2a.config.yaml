@@ -1,0 +1,78 @@
+# a2a 全域設定（v3：只放這台機器的值；各家 CLI 行為與格式由 adapters/<agent>.py 負責）
+workspace_fallback: D:/scratch        # 角色沒設 workspace 時用 <這裡>/<role>_temp
+max_depth: 3                          # 呼叫鏈最多幾層（depth-0 不算）
+default_direction: right              # 新 worker pane 從 caller pane 往哪邊切
+launch_timeout_s: 90                  # 等 Herdr 認出 agent 的上限
+guard_mode: stash_self                # stash_self | alert_only | stash_all
+# Master 在 shell 裡叫 a2a 的指令（寫進 A2A.md 和 /a2a 指令）。不設＝<vars.python 或目前執行 a2a 的 python> <a2a.py 完整路徑>。
+# 設成 PATH 上的 a2a（bin/a2a.cmd）或公司 PATH 上的 wrapper script（agent 的 shell 工具多半不載入 alias），Cursor 才能只放行 Shell(a2a)，不必放行所有 python。
+# master_tool: a2a
+# ── 呼叫樹預算（V5）──────────────────────────────────────────────
+# 一棵「呼叫樹」= 最上層開的那一個 run（最上層 pane 用 a2a call 開的）加上它底下所有子孫。
+#   max_children     每個 run 一共可以派幾個子 run（含已結案的）。超過 → a2a call 拒絕（exit 2）
+#   max_tree_runs    整棵樹一共可以有幾個 run（含最上層自己、含已結案的）。超過 → 拒絕
+#   max_tree_wall_s  整棵樹從開始算起的時間上限。只發一次警告，【不會停止任何 run】
+#                    可寫秒數或 90m / 72h / 3d
+#   0 = 不限制。
+# 改的地方（後者蓋前者；開樹那一刻定案，存在最上層 run 的 meta.json）：
+#   1. 這裡（整台機器的預設）
+#   2. 專案的 a2a_team.yaml 加同樣的 budget: 區塊（這個專案的預設）
+#   3. 開樹時：a2a call <角色> --budget max_tree_runs=60 --budget max_tree_wall_s=4d --file ...
+#   4. 樹已經在跑：a2a budget <樹裡任何一個 run> --set max_tree_runs=80   （立刻生效；只看不改就不加 --set）
+# 超過 3 天的長工作（例）：在 a2a_team.yaml 寫
+#   budget: {max_children: 20, max_tree_runs: 200, max_tree_wall_s: 4d}
+# 或不想被時間警告打擾：max_tree_wall_s: 0
+budget:
+  max_children: 6
+  max_tree_runs: 15
+  max_tree_wall_s: 1h
+
+# 派工前預檢（V5）：a2a call 在建立 run 資料夾前，先用 `<agent> models` 檢查 model 名稱（清單快取 10 分鐘），
+# 並檢查 MCP 支援與 assets 是否存在。CLI 列不出模型清單時自動略過名稱檢查。
+preflight:
+  model_check: true
+
+watch:
+  interval_s: 20
+  idle_alert_min: 15                  # 角色沒設 limits.idle_alert_min 時的預設
+
+# 信任對話框：在角色工作區啟動時，畫面出現 detect 任一字串，就把游標移到 accept 那一項並按 Enter
+trust_dialog:
+  detect: ["trust this folder", "Do you trust the contents", "Is this a project you created or one you trust"]
+  accept: ["Yes, I trust this folder", "Yes, proceed", "Yes, I trust"]
+
+# 全機器共用的工具與設定目錄（主要供 mcp.json 的 {名稱} 替換與 profile: minimal 使用）
+# 角色專屬的 vars 預設值放在各角色包的 role.yaml；需要整台機器／換環境覆寫時填下方 role_vars
+vars:
+  uv: C:/Python313/Scripts/uv.exe
+  python: C:/Python313/python.exe
+  mcp_root: D:/Local_mcp_server
+  minimal_claude_dir: D:/a2a_profiles/minimal/claude     # Claude profile=minimal 設定目錄
+
+# 選填：以機器層級覆寫特定角色的 vars（優先於 role.yaml 預設，低於 call/as --var）
+# role_vars:
+#   reporter:
+#     share_repo: D:/company_share_doc
+#     libreoffice: /usr/bin
+
+# 各家 agent 的機器路徑與模式切換。command_bin 必須是可執行檔（PATH 上的名字或完整路徑）：
+# a2a 有幾處直接執行程式、不經過 shell，csh/bash alias 無效；公司環境請把 alias 包成 wrapper script。
+agents:
+  claude:
+    command_bin: claude
+    session_root: D:/ClaudeData/projects
+    cwd_mode: run
+    profile: minimal
+  agy:
+    command_bin: agy
+    session_root: D:/AppData_Moved/.gemini/antigravity-cli/conversations
+    cwd_mode: run
+  cursor:
+    command_bin: D:/Tools/cursor-agent/bin/cursor-agent.cmd
+    session_root: D:/Tools/cursor-agent/home/chats
+    cwd_mode: run
+  opencode:
+    command_bin: D:/Tools/opencode/opencode.cmd
+    default_model: "dgx-local/qwen-local"
+    cwd_mode: run
+    profile: default

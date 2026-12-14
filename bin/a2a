@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Thin wrapper so `a2a ...` works from bash on Windows (python) and Linux/DGX (python3).
+here="$(cd "$(dirname "$0")" && pwd)"
+py="$(command -v python3 2>/dev/null)"; "$py" -c '' 2>/dev/null || py=python
+exec "$py" "$here/a2a.py" "$@"

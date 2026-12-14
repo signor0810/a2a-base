@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A2A 安裝手冊（Linux）</title>
+<style>
+:root{
+  --bg:#fbfaf8; --panel:#ffffff; --ink:#1d1d1f; --muted:#5f6368; --line:#e3e1dc;
+  --accent:#2f5fd0; --accent-soft:#e8eefc; --ok:#1e7d4f; --ok-soft:#e3f3ea;
+  --warn:#9a6200; --warn-soft:#fbf0d9; --bad:#b3261e; --bad-soft:#fbe6e4;
+  --code:#f3f1ec; --mono:ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141517;--panel:#1c1d20;--ink:#e8e6e3;--muted:#a3a7ad;--line:#33353a;
+    --accent:#8aa9ff;--accent-soft:#232c45;--ok:#6fcf97;--ok-soft:#1d3127;--warn:#f2c46d;--warn-soft:#3a2f17;
+    --bad:#ff8a80;--bad-soft:#3b2120;--code:#232428;}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);gap:40px;max-width:1240px;margin:0 auto;padding:40px 28px 120px}
+nav{position:sticky;top:24px;align-self:start;font-size:14px;max-height:calc(100vh - 48px);overflow-y:auto}
+nav b{display:block;color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.08em;margin-bottom:8px}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:4px 0 4px 10px;border-left:2px solid var(--line)}
+nav a:hover{color:var(--accent);border-left-color:var(--accent)}
+main{min-width:0}
+h1{font-size:34px;line-height:1.25;margin:0 0 8px;letter-spacing:-.01em}
+h2{font-size:24px;margin:64px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:32px 0 8px}
+h4{font-size:16px;margin:20px 0 6px}
+p{margin:10px 0}
+.lede{color:var(--muted);font-size:18px;max-width:780px}
+.meta{color:var(--muted);font-size:13px}
+code{font-family:var(--mono);font-size:.88em;background:var(--code);padding:1px 5px;border-radius:4px}
+pre{font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:12px 0}
+pre code{background:none;padding:0}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;display:block;overflow-x:auto}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{font-weight:600;background:var(--accent-soft);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+td code{white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin:20px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card .k{font-size:12px;color:var(--muted);letter-spacing:.06em}
+.card .v{font-size:22px;font-weight:650;margin:2px 0}
+.card .d{font-size:13.5px;color:var(--muted)}
+.callout{border-left:4px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0}
+.callout.warn{border-color:var(--warn);background:var(--warn-soft)}
+.callout.bad{border-color:var(--bad);background:var(--bad-soft)}
+.callout.ok{border-color:var(--ok);background:var(--ok-soft)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;white-space:nowrap}
+.t-ok{background:var(--ok-soft);color:var(--ok)}
+.t-warn{background:var(--warn-soft);color:var(--warn)}
+.t-bad{background:var(--bad-soft);color:var(--bad)}
+.t-na{background:var(--code);color:var(--muted)}
+figure{margin:20px 0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-x:auto}
+figcaption{font-size:13px;color:var(--muted);margin-top:8px}
+svg{display:block;max-width:100%;height:auto;font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+svg .box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+svg .box-a{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5}
+svg .box-ok{fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5}
+svg .box-w{fill:var(--warn-soft);stroke:var(--warn);stroke-width:1.5}
+svg .box-b{fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5}
+svg .t{fill:var(--ink);font-size:14px}
+svg .ts{fill:var(--muted);font-size:12px}
+svg .tm{fill:var(--ink);font-size:11.5px;font-family:var(--mono)}
+svg .tb{fill:var(--ink);font-size:15px;font-weight:650}
+svg .ln{stroke:var(--muted);stroke-width:1.4;fill:none}
+svg .la{stroke:var(--accent);stroke-width:1.6;fill:none}
+svg .lo{stroke:var(--ok);stroke-width:1.6;fill:none}
+svg .lw{stroke:var(--warn);stroke-width:1.6;fill:none}
+svg .life{stroke:var(--line);stroke-width:1.5;stroke-dasharray:4 4}
+svg .ah{fill:var(--muted)} svg .aa{fill:var(--accent)} svg .ao{fill:var(--ok)} svg .aw{fill:var(--warn)}
+ol,ul{padding-left:22px} li{margin:4px 0}
+.small{font-size:14px;color:var(--muted)}
+@media (max-width:900px){.wrap{grid-template-columns:1fr}nav{display:none}}
+.steps{counter-reset:st;list-style:none;padding-left:0}
+.steps>li{counter-increment:st;position:relative;padding:10px 14px 10px 52px;margin:8px 0;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.steps>li::before{content:counter(st);position:absolute;left:14px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-weight:700;text-align:center;line-height:26px;font-size:14px}
+.ctx{display:grid;gap:6px;margin:16px 0}
+.ctx div{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel)}
+.ctx .auto{border-left:5px solid var(--accent)}
+.ctx .boot{border-left:5px solid var(--ok)}
+.ctx .demand{border-left:5px solid var(--warn)}
+.ctx .leak{border-left:5px solid var(--bad)}
+.ctx b{display:block;margin-bottom:2px}
+.part{margin:72px 0 -40px;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+nav .np{display:block;color:var(--accent);font-size:11.5px;font-weight:700;letter-spacing:.08em;margin:14px 0 4px}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:10px 28px 0;max-width:1240px;margin:0 auto}
+.tabs a{padding:8px 18px;border:1px solid var(--line);border-bottom:none;border-radius:8px 8px 0 0;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;background:var(--panel)}
+.tabs a.on{color:var(--accent);background:var(--accent-soft);border-color:var(--accent)}
+.tabs .sp{flex:1}.tabs .ver{align-self:center;font-size:12px;color:var(--muted)}
+.diff td:first-child{white-space:nowrap;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media (max-width:900px){.two{grid-template-columns:1fr}}
+kbd{font-family:var(--mono);font-size:.85em;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel)}
+details.ver{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:10px 16px;margin:16px 0}
+details.ver summary{cursor:pointer;font-weight:600;color:var(--muted)}
+details.ver[open] summary{margin-bottom:6px}
+
+</style>
+</head>
+<body>
+<div class="tabs"><a href="ARCHITECTURE_v3.html" class="">主頁</a><a href="ARCHITECTURE_v3_roles.html" class="">角色</a><a href="INSTALL_company_linux.html" class="on">安裝（Linux）</a><a href="ARCHITECTURE_v3_test1.html" class="">測試一：HTML 報告</a><a href="ARCHITECTURE_v3_test2.html" class="">測試二：5 頁投影片</a><span class="sp"></span><span class="ver">A2A · 2026-12-13</span></div>
+<div class="wrap">
+<main style="grid-column:1/-1">
+<main style="max-width:980px;margin:0 auto">
+<h1>A2A 公司內部安裝手冊（Linux）</h1>
+<p class="lede">在公司的 Linux 機器上裝好 A2A，讓 Cursor CLI 當最上層派工，客製 OpenCode（<code>autopilot_agent</code>）當主要 worker，Claude Code 兩邊都能用。Hermes（pliny model）目前還接不上，原因與要補的東西見 §7。</p>
+<p class="meta">2026-12-07 · 對應 engine 5.0.0（protocol 3）、intern v6 · 架構與用法見《A2A 架構說明（V5）》，本手冊只講公司環境的安裝</p>
+
+<h2 id="i0">0. 先看現況</h2>
+<table>
+<tr><th>agent</th><th>在公司怎麼啟動</th><th>主要用途</th><th>A2A 支援</th></tr>
+<tr><td>Cursor CLI</td><td>alias <code>cursor_agent</code></td><td><b>最上層</b>（你打字派工的 pane）；也可當 worker</td><td><span class="tag t-ok">已支援</span> adapter <code>cursor</code></td></tr>
+<tr><td>客製 OpenCode</td><td>alias <code>autopilot_agent</code></td><td><b>主要 worker</b></td><td><span class="tag t-warn">已支援，參數待確認</span> adapter <code>opencode</code>；客製版要接受原版 OpenCode 的參數（§6.2）</td></tr>
+<tr><td>Hermes ＋ pliny</td><td>（待確認）</td><td>worker</td><td><span class="tag t-bad">尚未支援</span> Herdr 認得 hermes，但 A2A 沒有 hermes adapter（§7）</td></tr>
+<tr><td>Claude Code</td><td><code>claude</code></td><td>最上層或 worker</td><td><span class="tag t-ok">已支援</span> adapter <code>claude</code></td></tr>
+</table>
+<div class="callout warn"><b>還沒在 Linux 上實跑過。</b>A2A 目前只在 Windows 11 上實測（四家 agent、*57 項自動測試）。程式有處理 Linux（<code>bin/a2a</code> 用 <code>python3</code>、worker 用設定裡的 <code>vars.python</code>、行程檢查有非 Windows 分支、Claude 唯讀規則用絕對路徑），但第一台公司機器請照 §5 的檢查一步步做，結果回報給維護者。</div>
+
+<h2 id="i1">1. 需要什麼</h2>
+<table>
+<tr><th>項目</th><th>用途</th><th>怎麼確認</th></tr>
+<tr><td>Python 3.9 以上、PyYAML</td><td>執行 a2a</td><td><code>python3 -c "import yaml"</code>；沒有就 <code>pip3 install --user pyyaml</code></td></tr>
+<tr><td>git</td><td>引擎與角色包都是 git repo</td><td><code>git --version</code></td></tr>
+<tr><td>Herdr 0.9.5（Linux 版）</td><td>開 pane、送門鈴、偵測 agent 狀態。<b>最上層一定要在 Herdr 的 pane 裡</b></td><td>在 Herdr pane 裡 <code>echo $HERDR_ENV</code> 是 <code>1</code></td></tr>
+<tr><td>agent CLI 已登入</td><td><code>cursor_agent</code>、<code>autopilot_agent</code>、<code>claude</code> 各在終端機手動開過一次、登入完成</td><td>打開能對話</td></tr>
+<tr><td>本機磁碟上的工作區</td><td>每次 run 一個資料夾，寫入頻繁</td><td>不要放在會同步或備份回寫的位置</td></tr>
+</table>
+
+<h2 id="i2">2. 取得引擎、讓 <code>a2a</code> 成為指令</h2>
+<pre><code>mkdir -p ~/a2a &amp;&amp; cd ~/a2a
+git clone &lt;公司內部的 a2a base repo&gt; base
+git clone &lt;公司內部的 intern repo&gt; roles/intern
+chmod +x base/bin/a2a</code></pre>
+<table>
+<tr><th>shell</th><th>加到設定檔</th></tr>
+<tr><td>tcsh / csh（<code>~/.cshrc</code>）</td><td><code>set path = ( ~/a2a/base/bin $path )</code></td></tr>
+<tr><td>bash（<code>~/.bashrc</code>）</td><td><code>export PATH="$HOME/a2a/base/bin:$PATH"</code></td></tr>
+</table>
+<p>重開 shell 後 <code>a2a --help</code> 要能動。用 PATH 而不是 alias：Cursor 只能用「指令名稱」放行 shell 指令（<code>Shell(a2a)</code>），而且 worker 的 shell 不一定讀得到你的 alias。</p>
+
+<h2 id="i3">3. 把 alias 換成小腳本（重要）</h2>
+<p>alias 只在<b>互動式 shell</b> 裡有效。A2A 啟動 worker 時是把指令打進 pane 的 shell，這時 alias 有效；但下面這些動作是 a2a 直接執行程式，<b>看不到 alias</b>：</p>
+<ul>
+<li><code>a2a doctor --role</code>：用 agent 送一句話測模型與登入；也會列出模型名稱比對</li>
+<li>Cursor：啟動前執行 <code>create-chat</code> 取得 session id；沒有它，run 收不到 session</li>
+<li>OpenCode：結案時執行 <code>session export</code> 收對話紀錄</li>
+</ul>
+<p>所以每個 alias 都要包成一個放在 PATH 上的小腳本，<code>a2a.config.yaml</code> 指向腳本。先看 alias 展開成什麼：</p>
+<pre><code>alias cursor_agent        # tcsh 直接顯示內容；bash 用 type cursor_agent
+alias autopilot_agent</code></pre>
+<p>把展開的內容寫進腳本（下面的 <code>…</code> 換成你看到的內容；alias 若有 <code>setenv</code>／<code>source</code>，一起搬進來，改成 sh 寫法）：</p>
+<pre><code>mkdir -p ~/a2a/bin_wrappers
+cat &gt; ~/a2a/bin_wrappers/cursor-agent-a2a &lt;&lt;'EOF'
+#!/bin/sh
+# cursor_agent alias 的內容（tcsh 的 setenv X Y 要寫成 export X=Y）
+exec …實際的 cursor-agent 路徑… "$@"
+EOF
+cat &gt; ~/a2a/bin_wrappers/autopilot-a2a &lt;&lt;'EOF'
+#!/bin/sh
+exec …autopilot_agent 展開的指令… "$@"
+EOF
+chmod +x ~/a2a/bin_wrappers/*</code></pre>
+<p>確認：<code>sh -c '~/a2a/bin_wrappers/cursor-agent-a2a --help'</code>、<code>sh -c '~/a2a/bin_wrappers/autopilot-a2a --help'</code> 都要有輸出（用 <code>sh -c</code> 才是 a2a 看到的環境）。</p>
+
+<h2 id="i4">4. 兩個設定檔</h2>
+<h3>4.1 <code>~/a2a/base/a2a.config.yaml</code></h3>
+<p>repo 裡的這個檔是維護者 Windows 機器的路徑，<b>整份換成下面的內容</b>，<code>&lt;you&gt;</code> 換成你的帳號；路徑一律寫絕對路徑，不要用 <code>~</code>。</p>
+<pre><code>workspace_fallback: /home/&lt;you&gt;/a2a/scratch   # 每個角色的工作區：&lt;這裡&gt;/&lt;role&gt;_temp
+max_depth: 3
+default_direction: right
+launch_timeout_s: 120                 # 公司機器啟動較慢時再加大
+guard_mode: stash_self
+master_tool: a2a                      # 最上層用 a2a 這個指令名稱（§2 已放上 PATH）
+watch: {interval_s: 20, idle_alert_min: 15}
+trust_dialog:
+  detect: ["trust this folder", "Do you trust the contents"]     # 公司版 CLI 的信任對話框文字不同時加在這裡
+  accept: ["Yes, I trust this folder", "Yes, proceed", "Yes, I trust"]
+vars:
+  python: /usr/bin/python3
+  minimal_claude_dir: /home/&lt;you&gt;/a2a/profiles/minimal/claude
+agents:
+  cursor:
+    command_bin: /home/&lt;you&gt;/a2a/bin_wrappers/cursor-agent-a2a
+    session_root: /home/&lt;you&gt;/.cursor/chats      # 確認：手動開一次 cursor_agent 後這裡有新資料夾
+    cwd_mode: run
+  opencode:
+    command_bin: /home/&lt;you&gt;/a2a/bin_wrappers/autopilot-a2a
+    default_model: "&lt;公司預設模型，照 autopilot-a2a models 的寫法&gt;"
+    cwd_mode: run
+    profile: default
+  claude:
+    command_bin: claude
+    cwd_mode: run
+    profile: minimal                  # session 自動從 minimal_claude_dir/projects 收</code></pre>
+<p class="small">沒用到的 agent（例如 agy）不要寫進 <code>agents</code>。</p>
+
+<h3>4.2 <code>~/a2a/base/registry.yaml</code></h3>
+<pre><code>roles_root: /home/&lt;you&gt;/a2a/roles
+roles:
+  intern: /home/&lt;you&gt;/a2a/roles/intern</code></pre>
+<p class="small">之後的角色用 <code>a2a install-role &lt;git URL&gt;</code> 安裝，會自動寫進這個檔。<b>執行中整個 <code>roles_root</code> 對 agent 禁寫</b>，所以工作區、專案都不要放在 <code>roles_root</code> 裡面。</p>
+
+<h3>4.3 intern 改用公司的 agent</h3>
+<p>intern 預設是 <code>claude/sonnet</code>，fallbacks 有 agy。在公司不改角色包，改<b>專案</b>的 <code>a2a_team.yaml</code>（§6）即可；要整台機器都換，改 intern 的 <code>role.yaml</code> <code>runtime</code>，version +1 後 commit（<code>allowed_agents</code> 要包含 <code>opencode</code>、<code>cursor</code>、<code>claude</code>）。</p>
+
+<h2 id="i5">5. 檢查（第一台機器請全部做完）</h2>
+<p>在 Herdr 的一個 pane 裡，依序執行：</p>
+<table>
+<tr><th></th><th>指令</th><th>預期</th><th>不對的話</th></tr>
+<tr><td>1</td><td><code>a2a roles</code></td><td>intern 一行，沒有 <code>MISSING</code>／<code>DIRTY</code></td><td>registry.yaml 路徑</td></tr>
+<tr><td>2</td><td><code>a2a doctor</code></td><td>Herdr、每個 agent 的 <code>command_bin</code> 找得到可執行檔（<code>agents</code> 欄）、vars 路徑、工作區上層沒有會被繼承的設定</td><td>照提示修；工作區上層有 <code>.cursor</code>、<code>.claude</code>、<code>AGENTS.md</code>、<code>opencode.json</code> 就換位置（家目錄本身不檢查）</td></tr>
+<tr><td>3</td><td><code>a2a doctor --agent cursor</code></td><td>真的開一個最小 run：啟動、skill、假 MCP、session 回收都 ok</td><td>啟動逾時 → §5.1；session 收不到 → <code>session_root</code></td></tr>
+<tr><td>4</td><td><code>a2a doctor --agent opencode</code></td><td>同上</td><td>參數不相容 → §6.2</td></tr>
+<tr><td>5</td><td><code>a2a doctor --agent claude --profile minimal</code></td><td>同上</td><td>先做 §6.3 的 minimal profile 登入</td></tr>
+<tr><td>6</td><td>在 §8 的專案資料夾（隊伍已把 intern 指定為 opencode）：<code>a2a doctor --role intern</code></td><td>✓ 與秒數，括號註明設定來自 <code>a2a_team.yaml</code></td><td>✗ 時會列出正確的模型名稱</td></tr>
+<tr><td>7</td><td><code>cd ~/a2a/base &amp;&amp; python3 -m unittest discover -s tests</code></td><td>*57 項 OK（約 3 分鐘）</td><td>失敗的項目回報維護者（Windows 以外沒跑過）</td></tr>
+</table>
+<h3>5.1 Herdr 認不出 agent</h3>
+<p>a2a 開出 pane、打出啟動指令之後，要等 Herdr 認出「這個 pane 裡是 cursor／opencode／claude」才會送任務。客製版或包裝過的指令可能讓 Herdr 認不出來。手動確認：</p>
+<pre><code>herdr pane split --current --direction right --no-focus   # 記下回傳的 pane id
+herdr pane run &lt;pane&gt; "~/a2a/bin_wrappers/autopilot-a2a"
+herdr agent list                                           # 這個 pane 要出現，kind 是 opencode</code></pre>
+<p>沒有出現、或 kind 不是 opencode：用 <code>herdr agent explain &lt;pane&gt; --verbose</code> 看原因，回報維護者。這種情況 a2a 會等到 <code>launch_timeout_s</code> 後把 run 標成 <code>launch_failed</code>。</p>
+
+<h2 id="i6">6. 各 agent 的注意事項</h2>
+<h3>6.1 Cursor CLI 當最上層</h3>
+<ol class="steps">
+<li>在專案資料夾組隊：<code>a2a team init --roles intern --project &lt;名稱&gt;</code>。因為 <code>master_tool: a2a</code>，它會寫 <code>.cursor/commands/a2a.md</code>（<code>/a2a</code> 指令）和 <code>.cursor/cli.json</code> 放行 <code>Shell(a2a)</code>，派工不用每次核准。</li>
+<li>讓 Cursor 讀到隊伍說明：在專案的 <code>AGENTS.md</code> 加一行「開始工作前先讀 A2A.md」。</li>
+<li>在 Herdr pane 裡 <code>cd</code> 到專案，打 <code>cursor_agent</code>（互動模式；<code>-p</code> 非互動模式收不到門鈴）。</li>
+<li>對話框打 <code>/a2a intern &lt;要做的事&gt;</code>。Cursor 會寫任務檔、執行 <code>a2a call</code>、結束回合；worker 做完時門鈴打進這個 pane。</li>
+</ol>
+<p class="small">a2a 指令一定要由<b>這個 pane</b> 執行（Cursor 自己的 shell 工具）。在旁邊另一個終端機打 <code>a2a call</code>，門鈴會送到那個終端機。</p>
+
+<h3>6.2 客製 OpenCode（autopilot_agent）當 worker</h3>
+<p>在專案的 <code>a2a_team.yaml</code> 指定哪些角色用它：</p>
+<pre><code>project: &lt;名稱&gt;
+roles: [intern]
+overrides:
+  intern: {agent: opencode, model: "&lt;模型&gt;"}</code></pre>
+<p>改完執行 <code>a2a team check --write-guide</code>（不然 <code>A2A.md</code> 的表格會和實際不一致）。</p>
+<p>A2A 用的是原版 OpenCode 的參數。客製版要支援下面這些；任何一個不行，§5 的 doctor 會失敗：</p>
+<table>
+<tr><th>a2a 執行的指令</th><th>用途</th><th>確認方法</th></tr>
+<tr><td><code>autopilot-a2a -s &lt;session id&gt; --auto</code></td><td>啟動 worker（<code>--auto</code> = run 資料夾內預先核准；角色設 <code>permission_mode: ask</code> 時不加）</td><td>手動跑一次，要能進互動畫面</td></tr>
+<tr><td><code>autopilot-a2a run -m &lt;model&gt; "&lt;一句話&gt;"</code></td><td><code>doctor --role</code></td><td>要回答後自己結束</td></tr>
+<tr><td><code>autopilot-a2a models</code></td><td>列出模型名稱，比對拼字</td><td>每行一個 <code>provider/model</code></td></tr>
+<tr><td><code>autopilot-a2a session export &lt;id&gt;</code></td><td>結案時收對話紀錄</td><td>輸出 JSON</td></tr>
+<tr><td>run 資料夾裡的 <code>opencode.json</code></td><td>a2a 寫入 model、MCP、「禁止改角色包」的權限</td><td>客製版要讀工作目錄的 <code>opencode.json</code></td></tr>
+</table>
+<p>參數名稱不同時，不用改程式，在 <code>a2a.config.yaml</code> 覆寫啟動格式即可，例如：</p>
+<pre><code>  opencode:
+    command_bin: /home/&lt;you&gt;/a2a/bin_wrappers/autopilot-a2a
+    command: "{command_bin} --session {session_id} {perm_arg}"
+    perm_arg: {ask: "", auto: "--yes"}</code></pre>
+
+<h3>6.3 Claude Code</h3>
+<p>Claude worker 預設用 <b>minimal profile</b>：用一個乾淨的設定目錄啟動，不載入你個人的 plugin、skill、CLAUDE.md。這個目錄要先登入一次：</p>
+<pre><code>mkdir -p ~/a2a/profiles/minimal/claude
+env CLAUDE_CONFIG_DIR=$HOME/a2a/profiles/minimal/claude claude      # 在裡面 /login，完成後離開</code></pre>
+<div class="callout warn"><b>公司的 Claude 連線設定要搬過去。</b>如果公司是用 <code>~/.claude/settings.json</code> 的 <code>env</code>、<code>apiKeyHelper</code> 之類設定連到公司的閘道，minimal profile 讀不到它們，worker 會無法連線。把那幾個鍵複製到 <code>~/a2a/profiles/minimal/claude/settings.json</code>，或在 <code>a2a.config.yaml</code> 改 <code>profile: default</code>（會載入你的個人設定）。這個目錄有登入憑證，不要分享、不要放進 git。</div>
+<p>Claude 當最上層：<code>a2a team init</code> 會寫 <code>.claude/commands/a2a.md</code>；在專案的 <code>CLAUDE.md</code> 加一行 <code>@A2A.md</code>。</p>
+
+<h2 id="i7">7. Hermes（pliny model）：還不能用（已凍結）</h2>
+<div class="callout warn">2026-12-13 決定凍結 Hermes adapter：不實作。下面的資訊清單保留，之後要重啟時用。</div>
+<p>Herdr 認得 <code>hermes</code>（偵測狀態沒問題），但 A2A 對每一家 agent 都要一個 adapter，告訴引擎怎麼啟動、怎麼給 skill 與 MCP、怎麼收 session。Hermes 還沒有。要補上，請先收集下面的資訊交給維護者（每一項附 <code>--help</code> 輸出或實測）：</p>
+<table>
+<tr><th>要知道的事</th><th>A2A 拿來做什麼</th></tr>
+<tr><td>公司怎麼啟動 hermes（alias 展開後的完整指令）</td><td>和 §3 一樣包成腳本</td></tr>
+<tr><td>指定 model 的參數（例如 <code>--model pliny</code>）與列出模型的指令</td><td>role.yaml 的 <code>model</code>、<code>doctor --role</code> 比對名稱</td></tr>
+<tr><td>送一句話就結束的非互動模式</td><td><code>doctor --role</code></td></tr>
+<tr><td>免逐一核准的參數</td><td><code>permission_mode: auto</code></td></tr>
+<tr><td>它從工作目錄讀哪些設定（skill 資料夾、MCP 設定檔、規則檔名稱）</td><td>把角色的 skill／MCP 放進 run 資料夾；也是「上層目錄不能有」的檔名清單</td></tr>
+<tr><td>對話紀錄存在哪、檔名怎麼對應到一次對話；能不能指定或事先建立 session id</td><td>結案時收 session、<code>a2a usage</code> 算 token</td></tr>
+<tr><td>能不能禁止寫某個路徑</td><td>執行中保護角色包</td></tr>
+</table>
+<p>在 adapter 寫好之前，Hermes 可以照常手動使用，只是不能當 A2A 的 worker 或最上層。</p>
+
+<h2 id="i8">8. 第一次派工</h2>
+<pre><code>mkdir -p ~/work/a2a_demo &amp;&amp; cd ~/work/a2a_demo
+a2a team init --roles intern --project a2a_demo
+# 編輯 a2a_team.yaml：overrides: {intern: {agent: opencode, model: "&lt;模型&gt;"}}
+a2a team check --write-guide
+echo "開始工作前先讀 A2A.md" &gt;&gt; AGENTS.md
+cursor_agent
+# 在 Cursor 對話框：
+/a2a intern 讀 /home/&lt;you&gt;/work/a2a_demo/README.md，摘要成三點中文，存成 summary.md</code></pre>
+<p>右邊會開出一個 OpenCode pane 開始工作；做完門鈴打回 Cursor，Cursor 讀 <code>result.md</code>、驗收、<code>a2a close</code>。事後 <code>a2a history intern</code>、<code>a2a usage &lt;run&gt;</code> 查紀錄與 token。</p>
+<p class="small">任務裡的檔案一律寫<b>絕對路徑</b>：worker 在自己的 run 資料夾（<code>/home/&lt;you&gt;/a2a/scratch/intern_temp/&lt;run&gt;/</code>）裡工作，看不到你的專案相對路徑。</p>
+
+<h2 id="i9">9. 常見問題</h2>
+<table>
+<tr><th>症狀</th><th>原因</th><th>修正</th></tr>
+<tr><td><code>a2a: Command not found</code></td><td>PATH 沒設或沒重開 shell</td><td>§2；tcsh 改完 <code>.cshrc</code> 後 <code>rehash</code></td></tr>
+<tr><td>doctor 警告 <code>agents.cursor.command_bin 找不到可執行檔</code>（或 opencode）</td><td><code>a2a.config.yaml</code> 寫了 alias 名稱</td><td>改指向 §3 的腳本</td></tr>
+<tr><td>worker pane 開了，一直沒開始工作，最後 <code>launch_failed</code></td><td>Herdr 認不出 agent，或卡在信任對話框</td><td>§5.1；看 pane 畫面，必要時把對話框文字加進 <code>trust_dialog</code></td></tr>
+<tr><td><code>inherited config in …</code></td><td>工作區根目錄有 agent 設定檔</td><td><code>a2a doctor --clean-ws &lt;role&gt;</code></td></tr>
+<tr><td>模型名稱錯誤被拒（<code>preflight:</code>）</td><td>和 CLI 的模型清單不是一字不差</td><td>用錯誤訊息列出的名稱</td></tr>
+<tr><td>Claude worker 連不上</td><td>minimal profile 沒有公司的連線設定</td><td>§6.3</td></tr>
+<tr><td>門鈴跑到別的 pane</td><td>在另一個終端機執行了 <code>a2a call</code></td><td>在最上層 agent 的 pane 裡執行；已發生就 <code>a2a inbox --all</code>、<code>a2a adopt &lt;run&gt;</code></td></tr>
+</table>
+
+<h2 id="i10">10. 裝好之後回報</h2>
+<p>第一台機器請把下面這些交給維護者，用來修正本手冊與補 adapter：</p>
+<ul>
+<li>§5 每一步的結果（特別是 3、4、7）</li>
+<li><code>cursor_agent</code>、<code>autopilot_agent</code> 展開後的內容（拿掉帳號、token）</li>
+<li>Cursor 在 Linux 上的對話紀錄位置（<code>session_root</code>）</li>
+<li>§6.2 表格裡客製 OpenCode 不支援的項目</li>
+<li>§7 的 Hermes 資訊</li>
+</ul>
+</main>
+</main>
+</div>
+</body>
+</html>
