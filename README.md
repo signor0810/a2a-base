@@ -2,12 +2,11 @@
 
 所有 agent 共用的第一層：派工與回覆、呼叫樹預算、外部通知（`a2a notify`）、角色包圍堵與 trace／session 回收。角色（intern、reporter、stock_data_collector、newscollecter…）是疊在上面的第二層，各自是獨立的 git repo。
 
-**完整說明**：`docs_v3/claude/ARCHITECTURE_v3.html`（主頁，含角色、Linux 安裝、兩份 token 實測分頁）。原始內容在 `docs_v3/claude/_parts/`，改完執行 `python docs_v3/claude/_build.py` 重建。
+**完整說明**：`docs_v3/claude/ARCHITECTURE_v3.html`（主頁）、`ARCHITECTURE_v3_roles.html`（角色）、`INSTALL_company_linux.html`（Linux 安裝）。
 
 | 檔案 | 用途 |
 |---|---|
-| `docs_v3/claude/` | 架構說明（多頁）與其原始檔 |
-| `_old/` | 已退役文件（v2、v0.3 規格、2026-12-06 的單頁 v3、reporter 版文件、C／D 審查） |
+| `docs_v3/claude/` | 架構說明（主頁、角色、Linux 安裝） |
 | `BASE_AGENT.md` | 所有 worker 第一個讀的共同規範 |
 | `ROLE_REVIEW.md` | 角色 review session 照著做的 prompt |
 | `create_role_guide.md` | 從角色草稿建立第一版角色包時照著做的 prompt（只管 A2A 相容） |
@@ -16,8 +15,6 @@
 | `registry.yaml` | 角色登記表：角色名稱 → 角色包路徑 |
 | `D:/Project/a2a/roles/<role>/`（`roles_root`） | 角色包：`role.yaml`、`ROLE.md`、`skills/`、`tools/`、`LESSONS.md`、`memory/`、`evals/`、`CHANGELOG.md`、`assets/`（gitignored） |
 | `bin/a2a.py` ＋ `bin/a2a_lib/` | 引擎 CLI（`store`／`herdr`／`admin`／`protocol`／`budget`／`evolve` ＋ 4 家 adapters） |
-| `tests/` | 離線單元、併發與 golden 測試（stdlib `unittest`，57 項） |
-| `reviews/` | 外部與紅隊審查報告、案例紀錄 |
 | `state/`、`logs/` | `runs.jsonl`、`active_runs.json`、`ring/` 與 `herdr-*.log`（皆 gitignored） |
 
 ## 快速開始
@@ -33,7 +30,7 @@ python bin/a2a.py close <run_id> --verdict accepted        # 先跑角色的 ver
 python bin/a2a.py watch                                    # 建議在獨立 pane 常駐
 ```
 
-需求：Python 3.8+、PyYAML、git、在 Herdr pane 裡執行（`HERDR_ENV=1`）。Windows 與 Linux（見安裝分頁）。
+需求：Python 3.8+、PyYAML、git、在 Herdr pane 裡執行（`HERDR_ENV=1`）。Windows 與 Linux（見 `docs_v3/claude/INSTALL_company_linux.html`）。
 
 ## 指令總覽
 
